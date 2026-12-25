@@ -25,6 +25,7 @@ export function LeaderboardTable({ standings }: { standings: Standing[] }) {
               <td className="px-3 py-4 font-serif text-xl font-black text-leaf">{String(index + 1).padStart(2, "0")}</td>
               <td className="px-3 py-4 font-bold">{standing.name}</td>
               <td
+                data-tone={standing.points > 0 ? "positive" : standing.points < 0 ? "negative" : undefined}
                 className={`px-3 py-4 text-right text-lg font-black ${
                   standing.points > 0
                     ? "text-leaf"

@@ -28,7 +28,7 @@ export function GameSessionForm({
         await createGameSession(formData);
         setSelectedPlayerIds([]);
       }}
-      className="hud-corners space-y-5 border border-cream/10 bg-black/20 p-5"
+      className="hud-corners space-y-5 border border-cream/10 bg-recess/20 p-5"
     >
       <p className="text-sm text-concrete">Chọn người, số trận và kho súng một lần. Hệ thống tự sinh đội hình cân bằng và khóa súng của từng trận.</p>
       <div className="grid gap-3 sm:grid-cols-[1fr_10rem] sm:items-end">
@@ -58,7 +58,7 @@ export function GameSessionForm({
                       checked ? [...ids, player.id] : ids.filter((id) => id !== player.id),
                     );
                   }}
-                  className="accent-[#ff6a00]"
+                  className="accent-leaf"
                 />
                 <span className="truncate">{player.name}</span>
               </label>
@@ -77,7 +77,7 @@ export function GameSessionForm({
           <div className="grid grid-cols-2 gap-2 pr-3 sm:grid-cols-3">
             {weapons.map((weapon) => (
               <label key={weapon.id} className="hud-corners flex cursor-pointer items-center gap-3 border border-cream/10 bg-panel px-3 py-3 text-sm font-bold hover:border-leaf/50">
-                <input type="checkbox" name="weaponIds" value={weapon.id} className="accent-[#ff6a00]" />
+                <input type="checkbox" name="weaponIds" value={weapon.id} className="accent-leaf" />
                 <Crosshair className="h-4 w-4 shrink-0 text-leaf" />
                 <span className="truncate">{weapon.name}</span>
               </label>

@@ -32,7 +32,7 @@ function useEditContext() {
 }
 
 const inputClass =
-  "hud-corners min-h-8 min-w-0 w-full border border-cream/15 bg-black/35 px-3 py-1 text-sm text-cream outline-none transition placeholder:text-concrete/50 focus:border-leaf focus:ring-1 focus:ring-leaf/30";
+  "hud-corners min-h-8 min-w-0 w-full border border-cream/15 bg-field/35 px-3 py-1 text-sm text-cream outline-none transition placeholder:text-concrete/50 focus:border-leaf focus:ring-1 focus:ring-leaf/30";
 
 const tinyButton =
   "min-h-8 shrink-0 border-cream/15 bg-transparent px-3 py-1 text-[9px] text-concrete shadow-none hover:border-leaf hover:bg-leaf/10 hover:text-leaf";

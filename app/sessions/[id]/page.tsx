@@ -52,12 +52,12 @@ export default async function SessionPage({ params }: { params: Promise<{ id: st
                   <p className="text-xs font-black uppercase tracking-wider text-leaf">{match.weapon?.name ?? "Chưa gán súng"}</p>
                 </div>
                 <div className="matchup">
-                  <div className={`matchup__team matchup__team--left hud-corners border border-l-2 p-4 ${teamA[0]?.result === "WIN" ? "matchup__team--winner-left border-leaf/20 border-l-leaf text-leaf" : "border-cream/10 border-l-cream/20 bg-black/30 text-concrete"}`}>
+                  <div className={`matchup__team matchup__team--left hud-corners border border-l-2 p-4 ${teamA[0]?.result === "WIN" ? "matchup__team--winner-left border-leaf/20 border-l-leaf text-leaf" : "border-cream/10 border-l-cream/20 bg-recess/30 text-concrete"}`}>
                     <span className="font-black">{teamA.map((item) => item.player.name).join(" + ")}</span>
                     <span className="float-right text-xs font-black">{pending ? "PENDING" : teamA[0]?.result}</span>
                   </div>
                   <VersusBadge />
-                  <div className={`matchup__team matchup__team--right hud-corners border border-l-2 p-4 ${teamB[0]?.result === "WIN" ? "matchup__team--winner-right border-leaf/20 border-l-leaf text-leaf" : "border-cream/10 border-l-cream/20 bg-black/30 text-concrete"}`}>
+                  <div className={`matchup__team matchup__team--right hud-corners border border-l-2 p-4 ${teamB[0]?.result === "WIN" ? "matchup__team--winner-right border-leaf/20 border-l-leaf text-leaf" : "border-cream/10 border-l-cream/20 bg-recess/30 text-concrete"}`}>
                     <span className="font-black">{teamB.map((item) => item.player.name).join(" + ")}</span>
                     <span className="float-right text-xs font-black">{pending ? "PENDING" : teamB[0]?.result}</span>
                   </div>

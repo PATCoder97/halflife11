@@ -23,6 +23,7 @@ export function BalanceTable({ standings }: { standings: Standing[] }) {
             <tr key={item.playerId} className="border-b border-cream/10 transition hover:bg-leaf/5 last:border-0">
               <td className="px-3 py-4 font-bold">{item.name}</td>
               <td
+                data-tone={item.points > 0 ? "positive" : item.points < 0 ? "negative" : undefined}
                 className={`px-3 py-4 text-right text-lg font-black ${
                   item.points > 0 ? "text-leaf" : item.points < 0 ? "text-rust" : "text-concrete"
                 }`}

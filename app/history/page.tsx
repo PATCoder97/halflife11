@@ -58,7 +58,7 @@ export default async function SessionHistoryPage({
           <p className="mt-2 text-xs uppercase tracking-[0.18em] text-concrete">{totalSessions} kỳ bắn đã lưu // trang {page}/{totalPages}</p>
         </div>
         {isAdmin && (
-          <Link href="/admin/sessions" className="hud-corners border border-leaf/40 px-5 py-3 text-[10px] font-black uppercase tracking-wider text-leaf hover:bg-leaf hover:text-ink">Tạo kỳ bắn mới</Link>
+          <Link href="/admin/sessions" data-paper-button="secondary" className="hud-corners border border-leaf/40 px-5 py-3 text-[10px] font-black uppercase tracking-wider text-leaf hover:bg-leaf hover:text-ink">Tạo kỳ bắn mới</Link>
         )}
       </div>
 
@@ -73,7 +73,7 @@ export default async function SessionHistoryPage({
 
         <div className="mt-6 space-y-3">
           {sessions.map((session) => (
-            <article key={session.id} className={`hud-corners grid gap-4 border p-4 md:grid-cols-[1fr_auto] md:items-center ${session.isCurrent ? "border-leaf/50 bg-leaf/5" : "border-cream/10 bg-black/20"}`}>
+            <article key={session.id} className={`hud-corners grid gap-4 border p-4 md:grid-cols-[1fr_auto] md:items-center ${session.isCurrent ? "border-leaf/50 bg-leaf/5" : "border-cream/10 bg-recess/20"}`}>
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-3">
                   <Link href={`/sessions/${session.id}`} className="truncate font-serif text-2xl font-bold uppercase hover:text-leaf">{session.name}</Link>
@@ -89,7 +89,7 @@ export default async function SessionHistoryPage({
                 </div>
               </div>
               <div className="flex flex-wrap gap-2 md:justify-end">
-                <Link href={`/sessions/${session.id}`} className="hud-corners border border-cream/15 px-4 py-2 text-[9px] font-black uppercase tracking-wider text-concrete hover:border-leaf hover:text-leaf">Xem</Link>
+                <Link href={`/sessions/${session.id}`} data-paper-button="secondary" className="hud-corners border border-cream/15 px-4 py-2 text-[9px] font-black uppercase tracking-wider text-concrete hover:border-leaf hover:text-leaf">Xem</Link>
                 {isAdmin && !session.isCurrent && (
                   <form action={setCurrentSession}>
                     <input type="hidden" name="gameSessionId" value={session.id} />
@@ -107,11 +107,11 @@ export default async function SessionHistoryPage({
         {totalPages > 1 && (
           <nav className="mt-6 flex items-center justify-between border-t border-cream/10 pt-5">
             {page > 1 ? (
-              <Link href={`/history?page=${page - 1}`} className="hud-corners border border-cream/15 px-4 py-2 text-[9px] font-black uppercase tracking-wider text-concrete hover:border-leaf hover:text-leaf">← Trang trước</Link>
+              <Link href={`/history?page=${page - 1}`} data-paper-button="secondary" className="hud-corners border border-cream/15 px-4 py-2 text-[9px] font-black uppercase tracking-wider text-concrete hover:border-leaf hover:text-leaf">← Trang trước</Link>
             ) : <span />}
             <span className="text-[9px] font-black uppercase tracking-[0.18em] text-concrete">{page} / {totalPages}</span>
             {page < totalPages ? (
-              <Link href={`/history?page=${page + 1}`} className="hud-corners border border-cream/15 px-4 py-2 text-[9px] font-black uppercase tracking-wider text-concrete hover:border-leaf hover:text-leaf">Trang sau →</Link>
+              <Link href={`/history?page=${page + 1}`} data-paper-button="secondary" className="hud-corners border border-cream/15 px-4 py-2 text-[9px] font-black uppercase tracking-wider text-concrete hover:border-leaf hover:text-leaf">Trang sau →</Link>
             ) : <span />}
           </nav>
         )}

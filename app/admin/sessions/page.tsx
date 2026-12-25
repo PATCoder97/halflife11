@@ -24,7 +24,7 @@ import {
 export const dynamic = "force-dynamic";
 
 const inputClass =
-  "hud-corners min-h-11 w-full border border-cream/15 bg-black/35 px-4 text-sm text-cream outline-none transition placeholder:text-concrete/50 focus:border-leaf focus:ring-1 focus:ring-leaf/30";
+  "hud-corners min-h-11 w-full border border-cream/15 bg-field/35 px-4 text-sm text-cream outline-none transition placeholder:text-concrete/50 focus:border-leaf focus:ring-1 focus:ring-leaf/30";
 
 const tinyButton =
   "min-h-8 border-cream/15 bg-transparent px-3 py-1 text-[9px] text-concrete shadow-none hover:border-leaf hover:bg-leaf/10 hover:text-leaf";
@@ -37,7 +37,7 @@ export default async function SessionManagementPage() {
         <Badge>Restricted</Badge>
         <h1 className="mt-4 font-serif text-4xl font-black">Khu vực quản trị</h1>
         <p className="mt-3 text-concrete">Chỉ quản trị viên được quản lý kỳ bắn.</p>
-        <Link href="/login" className="hud-corners mt-7 inline-flex border border-leaf bg-leaf px-6 py-3 text-xs font-black uppercase tracking-wider text-ink">Đăng nhập</Link>
+        <Link href="/login" data-paper-button="primary" className="hud-corners mt-7 inline-flex border border-leaf bg-leaf px-6 py-3 text-xs font-black uppercase tracking-wider text-ink">Đăng nhập</Link>
       </Card>
     );
   }
@@ -112,8 +112,8 @@ export default async function SessionManagementPage() {
                   ))}
                 </div>
                 <div className="mt-4 flex flex-wrap gap-2">
-                  <Link href={`/sessions/${currentSession.id}`} className="hud-corners border border-leaf/40 px-3 py-2 text-[9px] font-bold uppercase tracking-wider text-leaf">Public view</Link>
-                  <Link href="/history" className="hud-corners border border-cream/15 px-3 py-2 text-[9px] font-bold uppercase tracking-wider text-concrete">Lịch sử</Link>
+                  <Link href={`/sessions/${currentSession.id}`} data-paper-button="secondary" className="hud-corners border border-leaf/40 px-3 py-2 text-[9px] font-bold uppercase tracking-wider text-leaf">Public view</Link>
+                  <Link href="/history" data-paper-button="secondary" className="hud-corners border border-cream/15 px-3 py-2 text-[9px] font-bold uppercase tracking-wider text-concrete">Lịch sử</Link>
                   <form action={closeCurrentSession}>
                     <Button className="min-h-8 border-rust bg-rust px-3 py-1 text-[9px]">Đóng kỳ bắn</Button>
                   </form>
@@ -122,7 +122,7 @@ export default async function SessionManagementPage() {
             ) : (
               <div className="hud-corners border border-rust/20 border-l-2 border-l-rust bg-rust/5 p-5 text-sm text-concrete">Không có kỳ bắn đang hoạt động.</div>
             )}
-            <Card className="bg-black/20 p-5 sm:p-5">
+            <Card className="bg-recess/20 p-5 sm:p-5">
               <p className="text-[9px] font-black uppercase tracking-[0.2em] text-leaf">Kho tài nguyên hiện tại</p>
               <p className="mt-3 font-serif text-4xl font-bold">{players.length} <span className="text-lg text-concrete">người</span></p>
               <p className="mt-1 font-serif text-4xl font-bold">{weapons.length} <span className="text-lg text-concrete">súng</span></p>
@@ -182,19 +182,19 @@ export default async function SessionManagementPage() {
               const teamB = match.matchPlayers.filter((item) => item.team === "B");
               const winner = teamA[0]?.result === "WIN" ? "A" : teamB[0]?.result === "WIN" ? "B" : null;
               return (
-                <div key={match.id} className={`hud-corners grid gap-4 border p-4 lg:grid-cols-[9.5rem_minmax(0,1fr)_9.5rem] lg:items-center ${winner ? "border-cream/10 bg-black/20" : "border-leaf/30 bg-leaf/5"}`}>
+                <div key={match.id} className={`hud-corners grid gap-4 border p-4 lg:grid-cols-[9.5rem_minmax(0,1fr)_9.5rem] lg:items-center ${winner ? "border-cream/10 bg-recess/20" : "border-leaf/30 bg-leaf/5"}`}>
                   <div>
                     <p className="text-[9px] font-black uppercase tracking-[0.18em] text-concrete">Encounter {String(match.sequence).padStart(2, "0")}</p>
                     <p className="mt-1 flex items-center gap-2 font-bold text-leaf"><Crosshair className="h-4 w-4" />{match.weapon?.name ?? "Chưa gán súng"}</p>
                     <p className={`mt-1 text-[8px] font-black uppercase tracking-widest ${winner ? "text-concrete" : "text-rust"}`}>{winner ? `${winner === "A" ? "Terrorists" : "Counter-Terrorists"} thắng` : "Chờ kết quả"}</p>
                   </div>
                   <div className="matchup">
-                    <div className={`matchup__team matchup__team--left hud-corners border border-l-2 p-3 ${winner === "A" ? "matchup__team--winner-left border-leaf/20 border-l-leaf text-leaf" : "border-cream/10 border-l-cream/20 bg-black/20"}`}>
+                    <div className={`matchup__team matchup__team--left hud-corners border border-l-2 p-3 ${winner === "A" ? "matchup__team--winner-left border-leaf/20 border-l-leaf text-leaf" : "border-cream/10 border-l-cream/20 bg-recess/20"}`}>
                       <p className="text-[8px] font-black uppercase tracking-wider text-concrete">Terrorists</p>
                       <p className="mt-1 font-bold">{teamA.map((item) => item.player.name).join(" + ")}</p>
                     </div>
                     <VersusBadge />
-                    <div className={`matchup__team matchup__team--right hud-corners border border-l-2 p-3 ${winner === "B" ? "matchup__team--winner-right border-leaf/20 border-l-leaf text-leaf" : "border-cream/10 border-l-cream/20 bg-black/20"}`}>
+                    <div className={`matchup__team matchup__team--right hud-corners border border-l-2 p-3 ${winner === "B" ? "matchup__team--winner-right border-leaf/20 border-l-leaf text-leaf" : "border-cream/10 border-l-cream/20 bg-recess/20"}`}>
                       <p className="text-[8px] font-black uppercase tracking-wider text-concrete">Counter-Terrorists</p>
                       <p className="mt-1 font-bold">{teamB.map((item) => item.player.name).join(" + ")}</p>
                     </div>

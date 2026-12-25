@@ -80,7 +80,7 @@ export default async function HomePage() {
               return (
                 <article
                   key={match.id}
-                  className={`hud-corners grid gap-3 border p-3 lg:grid-cols-[9.5rem_minmax(0,1fr)_13.5rem] lg:items-center ${pending ? "border-leaf/30 bg-leaf/5" : "border-cream/10 bg-black/20"}`}
+                  className={`hud-corners grid gap-3 border p-3 lg:grid-cols-[9.5rem_minmax(0,1fr)_13.5rem] lg:items-center ${pending ? "border-leaf/30 bg-leaf/5" : "border-cream/10 bg-recess/20"}`}
                 >
                   <div>
                     <p className="text-[8px] font-black uppercase tracking-[0.18em] text-concrete">Trận {String(match.sequence).padStart(2, "0")}</p>
@@ -90,12 +90,12 @@ export default async function HomePage() {
                   </div>
 
                   <div className="matchup">
-                    <div className={`matchup__team matchup__team--left hud-corners border px-3 py-2 ${winner === "A" ? "matchup__team--winner-left border-leaf/40 text-leaf" : "border-cream/10 bg-black/20"}`}>
+                    <div className={`matchup__team matchup__team--left hud-corners border px-3 py-2 ${winner === "A" ? "matchup__team--winner-left border-leaf/40 text-leaf" : "border-cream/10 bg-recess/20"}`}>
                       <span className="text-[8px] font-black uppercase tracking-wider text-concrete">Terrorists</span>
                       <p className="font-bold">{teamA.map((item) => item.player.name).join(" + ")}</p>
                     </div>
                     <VersusBadge />
-                    <div className={`matchup__team matchup__team--right hud-corners border px-3 py-2 ${winner === "B" ? "matchup__team--winner-right border-leaf/40 text-leaf" : "border-cream/10 bg-black/20"}`}>
+                    <div className={`matchup__team matchup__team--right hud-corners border px-3 py-2 ${winner === "B" ? "matchup__team--winner-right border-leaf/40 text-leaf" : "border-cream/10 bg-recess/20"}`}>
                       <span className="text-[8px] font-black uppercase tracking-wider text-concrete">Counter-Terrorists</span>
                       <p className="font-bold">{teamB.map((item) => item.player.name).join(" + ")}</p>
                     </div>

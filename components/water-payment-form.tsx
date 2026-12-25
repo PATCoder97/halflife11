@@ -16,7 +16,7 @@ type PaymentPlayer = {
 };
 
 const initialState: WaterPaymentActionState = {};
-const inputClass = "hud-corners min-h-11 w-full border border-cream/15 bg-black/35 px-4 text-sm text-cream outline-none focus:border-leaf";
+const inputClass = "hud-corners min-h-11 w-full border border-cream/15 bg-field/35 px-4 text-sm text-cream outline-none focus:border-leaf";
 
 type ComboboxOption = {
   value: string;
@@ -60,16 +60,20 @@ export function HudCombobox({
       <input type="hidden" name={name} value={value} />
       <button
         type="button"
+        data-hud-combobox-trigger
         aria-haspopup="listbox"
         aria-expanded={open}
         onClick={() => setOpen((current) => !current)}
-        className={`hud-corners flex min-h-11 w-full items-center justify-between gap-3 border bg-black/45 px-4 text-left text-sm font-bold outline-none transition ${open ? "border-leaf text-cream shadow-[0_0_0_1px_rgba(255,106,0,.18)]" : "border-cream/15 text-concrete hover:border-leaf/50"}`}
+        className={`hud-corners flex min-h-11 w-full items-center justify-between gap-3 border bg-field/45 px-4 text-left text-sm font-bold outline-none transition ${open ? "border-leaf text-cream ring-1 ring-leaf/20" : "border-cream/15 text-concrete hover:border-leaf/50"}`}
       >
         <span className="truncate">{selected?.label ?? placeholder}</span>
         <ChevronsUpDown className={`h-4 w-4 shrink-0 ${open ? "text-leaf" : "text-concrete"}`} />
       </button>
       {open && (
-        <div className="hud-corners absolute left-0 right-0 top-[calc(100%+4px)] z-50 border border-leaf/50 bg-[#0b0f0b] p-1 shadow-card">
+        <div
+          data-hud-combobox-popover
+          className="hud-corners absolute left-0 right-0 top-[calc(100%+4px)] z-50 border border-leaf/50 bg-popover p-1 shadow-card"
+        >
           <PerfectScroll className="max-h-56">
             <div role="listbox" className="space-y-1 pr-2">
               {options.map((option) => {
@@ -168,6 +172,7 @@ export function WaterPaymentForm({
           />
         </label>
         <button
+          data-paper-button="primary"
           disabled={!maximum || pending}
           className="hud-corners min-h-11 border border-leaf bg-leaf px-5 text-xs font-black uppercase tracking-wider text-ink hover:bg-lime disabled:cursor-not-allowed disabled:opacity-50"
         >

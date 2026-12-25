@@ -32,8 +32,8 @@ export function WaterSummary({
     <div className="space-y-6">
       {!compact && (
         <div className="grid gap-4 md:grid-cols-2">
-          <Card className="border-leaf/50 bg-leaf/10 text-cream shadow-glow">
-            <p className="mb-5 text-xs font-extrabold uppercase tracking-[0.18em] text-lime">Người được nhận</p>
+          <Card data-tone="positive" className="border-leaf/50 bg-leaf/10 text-cream shadow-glow">
+            <p data-tone="positive" className="mb-5 text-xs font-extrabold uppercase tracking-[0.18em] text-lime">Người được nhận</p>
             <div className="space-y-3">
               {creditors.map((item) => (
                 <div key={item.playerId} className="flex items-center justify-between border-b border-leaf/20 pb-3 last:border-0">
@@ -44,8 +44,8 @@ export function WaterSummary({
               {creditors.length === 0 && <p className="text-concrete">Không có khoản phải nhận.</p>}
             </div>
           </Card>
-          <Card className="border-rust/50 bg-rust/10 text-cream">
-            <p className="mb-5 text-xs font-extrabold uppercase tracking-[0.18em] text-cream">Người đang nợ</p>
+          <Card data-tone="negative" className="border-rust/50 bg-rust/10 text-cream">
+            <p data-tone="negative" className="mb-5 text-xs font-extrabold uppercase tracking-[0.18em] text-cream">Người đang nợ</p>
             <div className="space-y-3">
               {debtors.map((item) => (
                 <div key={item.playerId} className="flex items-center justify-between border-b border-rust/20 pb-3 last:border-0">
@@ -82,17 +82,17 @@ export function WaterSummary({
                   key={`${item.from}-${item.to}-${index}`}
                   className="grid grid-cols-[1fr_12rem_1fr] items-center border-b border-cream/10 transition last:border-0 hover:bg-leaf/5"
                 >
-                  <span className="px-3 py-4 font-bold text-rust">{item.fromName}</span>
+                  <span data-tone="negative" className="px-3 py-4 font-bold text-rust">{item.fromName}</span>
                   <span className="flex items-center justify-center gap-2 px-3 py-4 text-sm font-bold text-concrete">
                     {item.amount} {unitName} <ArrowRight className="h-4 w-4" />
                   </span>
-                  <span className="px-3 py-4 text-right font-bold text-leaf">{item.toName}</span>
+                  <span data-tone="positive" className="px-3 py-4 text-right font-bold text-leaf">{item.toName}</span>
                 </div>
               ))}
             </div>
           )}
           {settlement.length === 0 && (
-            <div className="hud-corners flex items-center gap-3 border border-leaf/30 bg-leaf/10 p-5 font-bold text-leaf">
+            <div data-tone="positive" className="hud-corners flex items-center gap-3 border border-leaf/30 bg-leaf/10 p-5 font-bold text-leaf">
               <CheckCircle2 className="h-5 w-5" /> Tất cả đã cân bằng.
             </div>
           )}

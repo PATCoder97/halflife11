@@ -14,7 +14,7 @@ type Player = {
 };
 
 const initialState: WaterDebtActionState = {};
-const inputClass = "hud-corners min-h-11 w-full border border-cream/15 bg-black/35 px-4 text-sm text-cream outline-none focus:border-leaf";
+const inputClass = "hud-corners min-h-11 w-full border border-cream/15 bg-field/35 px-4 text-sm text-cream outline-none focus:border-leaf";
 
 export function WaterDebtForm({ players }: { players: Player[] }) {
   const [state, formAction, pending] = useActionState(recordWaterDebt, initialState);
@@ -60,6 +60,7 @@ export function WaterDebtForm({ players }: { players: Player[] }) {
           <input name="amount" type="number" min="1" step="1" className={inputClass} disabled={!canSubmit || pending} required />
         </label>
         <button
+          data-paper-button="primary"
           disabled={!canSubmit || pending}
           className="hud-corners min-h-11 border border-leaf bg-leaf px-5 text-xs font-black uppercase tracking-wider text-ink hover:bg-lime disabled:cursor-not-allowed disabled:opacity-50"
         >

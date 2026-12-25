@@ -30,7 +30,7 @@ export function ManualMatchTeams({
         {(["A", "B"] as const).map((team) => (
           <Fragment key={team}>
             {team === "B" && <VersusBadge />}
-            <fieldset className="hud-corners space-y-3 border border-cream/10 bg-black/20 p-4">
+            <fieldset className="hud-corners space-y-3 border border-cream/10 bg-recess/20 p-4">
               <legend className="px-2 text-[9px] font-black uppercase tracking-[0.2em] text-leaf">
                 {team === "A" ? "Terrorists" : "Counter-Terrorists"}
               </legend>

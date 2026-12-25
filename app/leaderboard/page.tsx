@@ -89,9 +89,9 @@ export default async function LeaderboardPage() {
                   <div key={debt.id} className="grid gap-2 py-4 sm:grid-cols-[1fr_auto] sm:items-center">
                     <div>
                       <p className="font-bold">
-                        <span className="text-rust">{debt.fromName}</span>
+                        <span data-tone="negative" className="text-rust">{debt.fromName}</span>
                         <span className="mx-2 text-concrete">nợ</span>
-                        <span className="text-leaf">{debt.toName}</span>
+                        <span data-tone="positive" className="text-leaf">{debt.toName}</span>
                         <span className="ml-2">{debt.amount} chai nước</span>
                       </p>
                       {debt.note && <p className="mt-1 text-xs text-concrete">{debt.note}</p>}
@@ -121,9 +121,9 @@ export default async function LeaderboardPage() {
                 {water.payments.map((payment) => (
                   <div key={payment.id} className="grid gap-2 py-4 sm:grid-cols-[1fr_auto] sm:items-center">
                     <p className="font-bold">
-                      <span className="text-rust">{payment.fromName}</span>
+                      <span data-tone="negative" className="text-rust">{payment.fromName}</span>
                       <span className="mx-2 text-concrete">đã trả</span>
-                      <span className="text-leaf">{payment.toName}</span>
+                      <span data-tone="positive" className="text-leaf">{payment.toName}</span>
                       <span className="ml-2">{payment.amount} chai nước</span>
                     </p>
                     <time className="text-[9px] font-bold uppercase tracking-wider text-concrete">

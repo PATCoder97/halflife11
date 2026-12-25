@@ -26,7 +26,7 @@ export function SiteNav({ isAdmin }: { isAdmin: boolean }) {
     .sort(([left], [right]) => right.length - left.length)[0]?.[0];
 
   return (
-    <nav className="hud-corners flex gap-0 overflow-x-auto border border-cream/10 bg-panel pb-0">
+    <nav data-site-nav className="hud-corners flex gap-0 overflow-x-auto border border-cream/10 bg-panel pb-0">
       {links.map(([href, label]) => (
         <Link
           key={href}

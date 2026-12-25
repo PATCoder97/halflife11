@@ -22,7 +22,7 @@ import {
 export const dynamic = "force-dynamic";
 
 const inputClass =
-  "hud-corners min-h-11 w-full border border-cream/15 bg-black/35 px-4 text-sm text-cream outline-none transition placeholder:text-concrete/50 focus:border-leaf focus:ring-1 focus:ring-leaf/30";
+  "hud-corners min-h-11 w-full border border-cream/15 bg-field/35 px-4 text-sm text-cream outline-none transition placeholder:text-concrete/50 focus:border-leaf focus:ring-1 focus:ring-leaf/30";
 
 const tinyButton =
   "min-h-8 border-cream/15 bg-transparent px-3 py-1 text-[9px] text-concrete shadow-none hover:border-leaf hover:bg-leaf/10 hover:text-leaf";
@@ -35,7 +35,7 @@ export default async function AdminPage() {
         <Badge>Restricted</Badge>
         <h1 className="mt-4 font-serif text-4xl font-black">Khu vực quản trị</h1>
         <p className="mt-3 text-concrete">Đăng nhập bằng Google với email admin để quản lý hệ thống.</p>
-        <Link href="/login" className="hud-corners mt-7 inline-flex border border-leaf bg-leaf px-6 py-3 text-xs font-black uppercase tracking-wider text-ink">Đăng nhập</Link>
+        <Link href="/login" data-paper-button="primary" className="hud-corners mt-7 inline-flex border border-leaf bg-leaf px-6 py-3 text-xs font-black uppercase tracking-wider text-ink">Đăng nhập</Link>
       </Card>
     );
   }
@@ -87,9 +87,9 @@ export default async function AdminPage() {
           <PerfectScroll className="hud-corners mt-5 max-h-[32rem] border border-cream/10">
             <div className="divide-y divide-cream/10">
               {players.map((player, index) => (
-                <div key={player.id} className="flex items-center gap-3 bg-black/20 px-4 py-3">
+                <div key={player.id} className="flex items-center gap-3 bg-recess/20 px-4 py-3">
                   <span className="w-7 text-[10px] font-bold text-concrete">{String(index + 1).padStart(2, "0")}</span>
-                  <span className={`h-2 w-2 ${player.active ? "bg-leaf shadow-[0_0_10px_#ff6a00]" : "bg-concrete/30"}`} />
+                  <span className={`h-2 w-2 ${player.active ? "bg-leaf shadow-glow" : "bg-concrete/30"}`} />
                   <EditableResourceName
                     resourceType="player"
                     resourceId={player.id}
@@ -123,7 +123,7 @@ export default async function AdminPage() {
           <PerfectScroll className="hud-corners mt-5 max-h-[32rem] border border-cream/10">
             <div className="divide-y divide-cream/10">
               {weapons.map((weapon, index) => (
-                <div key={weapon.id} className="flex items-center gap-3 bg-black/20 px-4 py-3">
+                <div key={weapon.id} className="flex items-center gap-3 bg-recess/20 px-4 py-3">
                   <span className="w-7 text-[10px] font-bold text-concrete">W{String(index + 1).padStart(2, "0")}</span>
                   <Crosshair className={`h-4 w-4 ${weapon.active ? "text-leaf" : "text-concrete/30"}`} />
                   <EditableResourceName
