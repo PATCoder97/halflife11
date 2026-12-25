@@ -5,7 +5,7 @@ import {
   generateDoublesRotations,
   generateShootingSchedule,
 } from "@/lib/match-generator";
-import { validateDoublesMatch } from "@/lib/match-validation";
+import { isCompletedMatch, validateBalancedMatch } from "@/lib/match-validation";
 import { deriveStandings, type ScoreRow } from "@/lib/scoring";
 import { formatShootingPeriodName } from "@/lib/session-name";
 import { calculateSettlement } from "@/lib/settlement";
@@ -80,15 +80,26 @@ describe("derived scoring", () => {
   });
 });
 
-describe("manual doubles validation", () => {
-  it("accepts exactly four distinct players", () => {
-    expect(() => validateDoublesMatch(["A", "B"], ["C", "D"])).not.toThrow();
+describe("balanced match validation", () => {
+  it("accepts nonempty teams of equal size and rejects unequal or empty teams", () => {
+    expect(() => validateBalancedMatch(["A"], ["B"])).not.toThrow();
+    expect(() => validateBalancedMatch(["A", "B", "C"], ["D", "E", "F"])).not.toThrow();
+    expect(() => validateBalancedMatch(["A"], ["B", "C"])).toThrow("Hai đội phải có số người bằng nhau");
+    expect(() => validateBalancedMatch([], [])).toThrow("Hai đội phải có số người bằng nhau");
   });
 
   it("rejects a player selected on both teams", () => {
-    expect(() => validateDoublesMatch(["A", "B"], ["A", "D"])).toThrow(
-      "Một trận phải có 4 người chơi khác nhau",
+    expect(() => validateBalancedMatch(["A", "B"], ["A", "D"])).toThrow(
+      "Một người chỉ được chọn một lần trong mỗi trận",
     );
+  });
+
+  it.each([1, 2, 3, 4])("counts a completed %i-player-per-side match only after all results are set", (teamSize) => {
+    const winners = Array.from({ length: teamSize }, () => ({ team: "A" as const, result: "WIN" }));
+    const losers = Array.from({ length: teamSize }, () => ({ team: "B" as const, result: "LOSS" }));
+    expect(isCompletedMatch([...winners, ...losers])).toBe(true);
+    expect(isCompletedMatch([...winners, ...losers.slice(1)])).toBe(false);
+    expect(isCompletedMatch([...winners, ...losers.slice(1), { team: "B", result: null }])).toBe(false);
   });
 });
 
@@ -101,26 +112,32 @@ function seededRandom(seed = 123456) {
 }
 
 describe("shooting schedule generator", () => {
-  it("creates the requested number of valid four-player matches", () => {
-    const schedule = generateBalancedMatches(
-      ["A", "B", "C", "D", "E", "F"],
-      12,
-      seededRandom(),
-    );
+  it.each([2, 4, 6, 8, 12])("uses all %i selected players in every match", (playerCount) => {
+    const roster = Array.from({ length: playerCount }, (_, index) => String(index));
+    const schedule = generateBalancedMatches(roster, 12, seededRandom());
 
     expect(schedule).toHaveLength(12);
-    schedule.forEach((match) => {
-      expect(new Set([...match.teamA, ...match.teamB]).size).toBe(4);
-      expect(match.teamA).toHaveLength(2);
-      expect(match.teamB).toHaveLength(2);
+    schedule.forEach(({ teamA, teamB }) => {
+      expect(teamA).toHaveLength(playerCount / 2);
+      expect(teamB).toHaveLength(playerCount / 2);
+      expect(new Set([...teamA, ...teamB])).toEqual(new Set(roster));
+    });
+  });
+
+  it.each([3, 5, 7])("rotates one bye for %i selected players", (playerCount) => {
+    const roster = Array.from({ length: playerCount }, (_, index) => String(index));
+    const schedule = generateBalancedMatches(roster, playerCount * 2, seededRandom());
+
+    schedule.forEach(({ teamA, teamB }) => {
+      expect(teamA).toHaveLength(Math.floor(playerCount / 2));
+      expect(teamB).toHaveLength(Math.floor(playerCount / 2));
+      expect(new Set([...teamA, ...teamB]).size).toBe(playerCount - 1);
     });
 
-    const appearances = new Map<string, number>();
-    schedule.flatMap((match) => [...match.teamA, ...match.teamB]).forEach((playerId) => {
-      appearances.set(playerId, (appearances.get(playerId) ?? 0) + 1);
-    });
-    const counts = [...appearances.values()];
-    expect(Math.max(...counts) - Math.min(...counts)).toBeLessThanOrEqual(1);
+    const counts = roster.map((playerId) =>
+      schedule.filter(({ teamA, teamB }) => teamA.includes(playerId) || teamB.includes(playerId)).length,
+    );
+    expect(counts).toEqual(roster.map(() => schedule.length - 2));
   });
 
   it("locks one selected weapon per match and distributes weapons evenly", () => {

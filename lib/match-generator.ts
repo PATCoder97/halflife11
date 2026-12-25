@@ -1,6 +1,6 @@
 export type GeneratedMatch = {
-  teamA: [string, string];
-  teamB: [string, string];
+  teamA: string[];
+  teamB: string[];
 };
 
 export type ScheduledMatch = GeneratedMatch & {
@@ -23,6 +23,12 @@ export function generateDoublesRotations(playerIds: string[]): GeneratedMatch[] 
 
 function pairKey(a: string, b: string) {
   return [a, b].sort().join("::");
+}
+
+function teammateKeys(team: string[]) {
+  return team.flatMap((playerId, index) =>
+    team.slice(index + 1).map((teammateId) => pairKey(playerId, teammateId)),
+  );
 }
 
 function shuffled<T>(items: T[], random: () => number) {
@@ -60,7 +66,7 @@ function allDoublesCandidates(playerIds: string[]) {
 }
 
 /**
- * Builds a fair 2-vs-2 schedule: appearances are balanced first, then repeated
+ * Builds equally sized teams: appearances are balanced first, then repeated
  * teammates, opponents and consecutive-player overlap are minimized.
  */
 export function generateBalancedMatches(
@@ -69,14 +75,17 @@ export function generateBalancedMatches(
   random: () => number = Math.random,
 ): GeneratedMatch[] {
   const uniquePlayerIds = [...new Set(playerIds)];
-  if (uniquePlayerIds.length < 4) {
-    throw new Error("Match generator requires at least 4 unique players");
+  if (uniquePlayerIds.length < 2) {
+    throw new Error("Match generator requires at least 2 unique players");
   }
   if (!Number.isInteger(matchCount) || matchCount < 1 || matchCount > 100) {
     throw new Error("Match count must be an integer between 1 and 100");
   }
 
-  const candidates = shuffled(allDoublesCandidates(uniquePlayerIds), random);
+  const teamSize = Math.floor(uniquePlayerIds.length / 2);
+  const doublesCandidates = teamSize === 2
+    ? shuffled(allDoublesCandidates(uniquePlayerIds), random)
+    : null;
   const appearances = new Map(uniquePlayerIds.map((id) => [id, 0]));
   const alphaAppearances = new Map(uniquePlayerIds.map((id) => [id, 0]));
   const teammateCounts = new Map<string, number>();
@@ -84,7 +93,24 @@ export function generateBalancedMatches(
   const schedule: GeneratedMatch[] = [];
   let previousPlayers = new Set<string>();
 
+  function sampleCandidates() {
+    // For an odd roster, give the bye to someone with the most appearances.
+    const roster = shuffled(uniquePlayerIds, random);
+    if (roster.length % 2 !== 0) {
+      const mostAppearances = Math.max(...appearances.values());
+      const byeIndex = roster.findIndex((id) => appearances.get(id) === mostAppearances);
+      roster.splice(byeIndex, 1);
+    }
+
+    // Sample larger lineups to avoid enumerating every possible partition.
+    return Array.from({ length: 32 }, () => {
+      const lineup = shuffled(roster, random);
+      return { teamA: lineup.slice(0, teamSize), teamB: lineup.slice(teamSize) };
+    });
+  }
+
   for (let sequence = 0; sequence < matchCount; sequence += 1) {
+    const candidates = doublesCandidates ?? sampleCandidates();
     let best = candidates[0];
     let bestScore = Number.POSITIVE_INFINITY;
 
@@ -95,9 +121,9 @@ export function generateBalancedMatches(
       );
       const appearanceTotal = selected.reduce((total, id) => total + (appearances.get(id) ?? 0), 0);
       const spread = Math.max(...projected) - Math.min(...projected);
-      const teammateRepeats =
-        (teammateCounts.get(pairKey(...candidate.teamA)) ?? 0) +
-        (teammateCounts.get(pairKey(...candidate.teamB)) ?? 0);
+      const teammateRepeats = [candidate.teamA, candidate.teamB]
+        .flatMap(teammateKeys)
+        .reduce((total, key) => total + (teammateCounts.get(key) ?? 0), 0);
       const opponentRepeats = candidate.teamA.reduce(
         (total, alpha) => total + candidate.teamB.reduce(
           (subtotal, bravo) => subtotal + (opponentCounts.get(pairKey(alpha, bravo)) ?? 0),
@@ -128,8 +154,7 @@ export function generateBalancedMatches(
     const selected = [...best.teamA, ...best.teamB];
     selected.forEach((id) => appearances.set(id, (appearances.get(id) ?? 0) + 1));
     best.teamA.forEach((id) => alphaAppearances.set(id, (alphaAppearances.get(id) ?? 0) + 1));
-    [best.teamA, best.teamB].forEach((team) => {
-      const key = pairKey(...team);
+    [best.teamA, best.teamB].flatMap(teammateKeys).forEach((key) => {
       teammateCounts.set(key, (teammateCounts.get(key) ?? 0) + 1);
     });
     best.teamA.forEach((alpha) => best.teamB.forEach((bravo) => {

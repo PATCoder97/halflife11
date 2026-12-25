@@ -2,18 +2,19 @@ import { Crosshair, Radio, Swords } from "lucide-react";
 import { getServerSession } from "next-auth";
 import Link from "next/link";
 
-import { PerfectScroll } from "@/components/perfect-scroll";
+import { GameSessionForm } from "@/components/game-session-form";
+import { ManualMatchTeams } from "@/components/manual-match-teams";
 import { ConfirmSubmitButton } from "@/components/confirm-submit-button";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { VersusBadge } from "@/components/versus-badge";
 import { authOptions, isAdminEmail } from "@/lib/auth";
+import { isCompletedMatch } from "@/lib/match-validation";
 import { prisma } from "@/lib/prisma";
 
 import {
   closeCurrentSession,
-  createGameSession,
   createManualMatch,
   deletePendingMatch,
   updateManualMatch,
@@ -63,7 +64,7 @@ export default async function SessionManagementPage() {
     }),
   ]);
   const completedMatches = currentSession?.matches.filter(
-    (match) => match.matchPlayers.length === 4 && match.matchPlayers.every((item) => item.result !== null),
+    (match) => isCompletedMatch(match.matchPlayers),
   ).length ?? 0;
   const sessionPlayers = currentSession?.players
     .map((item) => item.player)
@@ -90,48 +91,7 @@ export default async function SessionManagementPage() {
         </div>
 
         <div className="mt-6 grid gap-7 xl:grid-cols-[1.2fr_.8fr]">
-          <form action={createGameSession} className="hud-corners space-y-5 border border-cream/10 bg-black/20 p-5">
-            <p className="text-sm text-concrete">Chọn người, số trận và kho súng một lần. Hệ thống tự sinh đội hình cân bằng và khóa súng của từng trận.</p>
-            <div className="grid gap-3 sm:grid-cols-[1fr_10rem] sm:items-end">
-              <div className="hud-corners border border-leaf/20 bg-leaf/5 px-4 py-3">
-                <p className="text-[9px] font-black uppercase tracking-[0.18em] text-leaf">Tên kỳ bắn tự động</p>
-                <p className="mt-1 text-sm text-concrete">Thứ, ngày tháng và giờ phút lúc tạo kỳ.</p>
-              </div>
-              <label className="space-y-2 text-[10px] font-bold uppercase tracking-wider text-concrete">
-                Số trận
-                <input name="matchCount" type="number" min="1" max="100" defaultValue="6" className={inputClass} required />
-              </label>
-            </div>
-            <fieldset>
-              <legend className="mb-3 text-[10px] font-black uppercase tracking-[0.2em] text-leaf">Người tham gia // chọn ít nhất 4</legend>
-              <PerfectScroll className="max-h-56">
-                <div className="grid grid-cols-2 gap-2 pr-3 sm:grid-cols-3">
-                  {players.map((player) => (
-                    <label key={player.id} className="hud-corners flex cursor-pointer items-center gap-3 border border-cream/10 bg-panel px-3 py-3 text-sm font-bold hover:border-leaf/50">
-                      <input type="checkbox" name="playerIds" value={player.id} className="accent-[#ff6a00]" />
-                      <span className="truncate">{player.name}</span>
-                    </label>
-                  ))}
-                </div>
-              </PerfectScroll>
-              {players.length < 4 && <p className="mt-2 text-xs text-rust">Cần ít nhất 4 người đang hoạt động.</p>}
-            </fieldset>
-            <fieldset>
-              <legend className="mb-3 text-[10px] font-black uppercase tracking-[0.2em] text-leaf">Súng được phép // mỗi trận đúng 1 súng</legend>
-              <PerfectScroll className="max-h-44">
-                <div className="grid grid-cols-2 gap-2 pr-3 sm:grid-cols-3">
-                  {weapons.map((weapon) => (
-                    <label key={weapon.id} className="hud-corners flex cursor-pointer items-center gap-3 border border-cream/10 bg-panel px-3 py-3 text-sm font-bold hover:border-leaf/50">
-                      <input type="checkbox" name="weaponIds" value={weapon.id} className="accent-[#ff6a00]" />
-                      <Crosshair className="h-4 w-4 shrink-0 text-leaf" />
-                      <span className="truncate">{weapon.name}</span>
-                    </label>
-                  ))}
-                </div>
-              </PerfectScroll>
-            </fieldset>
-            <Button type="submit" className="w-full" disabled={players.length < 4 || weapons.length < 1}>Sinh lịch kỳ bắn</Button>
-          </form>
+          <GameSessionForm players={players} weapons={weapons} inputClass={inputClass} />
 
           <div className="space-y-5">
             {currentSession ? (
@@ -181,28 +141,15 @@ export default async function SessionManagementPage() {
               <h2 className="font-serif text-3xl font-bold uppercase">Tạo trận thủ công</h2>
             </div>
           </div>
-          <p className="mt-3 text-sm text-concrete">Chọn đúng 4 người khác nhau và một súng. Trận mới sẽ được thêm vào cuối kỳ bắn hiện tại.</p>
+          <p className="mt-3 text-sm text-concrete">Chọn hai đội bằng quân, mỗi người chỉ xuất hiện một lần. Trận mới sẽ được thêm vào cuối kỳ bắn hiện tại.</p>
           <form action={createManualMatch} className="mt-5 space-y-5">
             <input type="hidden" name="gameSessionId" value={currentSession.id} />
-            <div className="grid gap-4 lg:grid-cols-[1fr_auto_1fr] lg:items-center">
-              <fieldset className="hud-corners space-y-3 border border-cream/10 bg-black/20 p-4">
-                <legend className="px-2 text-[9px] font-black uppercase tracking-[0.2em] text-leaf">Terrorists</legend>
-                {(["teamAPlayer1", "teamAPlayer2"] as const).map((name, index) => (
-                  <select key={name} name={name} defaultValue={sessionPlayers[index]?.id} className={inputClass} required>
-                    {sessionPlayers.map((player) => <option key={player.id} value={player.id}>{player.name}</option>)}
-                  </select>
-                ))}
-              </fieldset>
-              <VersusBadge />
-              <fieldset className="hud-corners space-y-3 border border-cream/10 bg-black/20 p-4">
-                <legend className="px-2 text-[9px] font-black uppercase tracking-[0.2em] text-leaf">Counter-Terrorists</legend>
-                {(["teamBPlayer1", "teamBPlayer2"] as const).map((name, index) => (
-                  <select key={name} name={name} defaultValue={sessionPlayers[index + 2]?.id} className={inputClass} required>
-                    {sessionPlayers.map((player) => <option key={player.id} value={player.id}>{player.name}</option>)}
-                  </select>
-                ))}
-              </fieldset>
-            </div>
+            <ManualMatchTeams
+              key={currentSession.id}
+              players={sessionPlayers}
+              initialTeamSize={currentSession.matches[0]?.matchPlayers.filter((player) => player.team === "A").length}
+              inputClass={inputClass}
+            />
             <div className="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
               <label className="space-y-2 text-[10px] font-bold uppercase tracking-wider text-concrete">
                 Súng sử dụng
@@ -268,18 +215,18 @@ export default async function SessionManagementPage() {
                       <summary className="cursor-pointer text-[9px] font-black uppercase tracking-[0.18em] text-concrete hover:text-leaf">Sửa hoặc xóa trận</summary>
                       <form action={updateManualMatch} className="mt-4 grid gap-3 md:grid-cols-2 lg:grid-cols-5">
                         <input type="hidden" name="matchId" value={match.id} />
-                        {(["teamAPlayer1", "teamAPlayer2"] as const).map((name, index) => (
-                          <label key={name} className="space-y-2 text-[9px] font-bold uppercase tracking-wider text-concrete">
+                        {teamA.map((member, index) => (
+                          <label key={member.id} className="space-y-2 text-[9px] font-bold uppercase tracking-wider text-concrete">
                             T {index + 1}
-                            <select name={name} defaultValue={teamA[index]?.playerId} className={inputClass} required>
+                            <select name="teamAPlayerIds" defaultValue={member.playerId} className={inputClass} required>
                               {sessionPlayers.map((player) => <option key={player.id} value={player.id}>{player.name}</option>)}
                             </select>
                           </label>
                         ))}
-                        {(["teamBPlayer1", "teamBPlayer2"] as const).map((name, index) => (
-                          <label key={name} className="space-y-2 text-[9px] font-bold uppercase tracking-wider text-concrete">
+                        {teamB.map((member, index) => (
+                          <label key={member.id} className="space-y-2 text-[9px] font-bold uppercase tracking-wider text-concrete">
                             CT {index + 1}
-                            <select name={name} defaultValue={teamB[index]?.playerId} className={inputClass} required>
+                            <select name="teamBPlayerIds" defaultValue={member.playerId} className={inputClass} required>
                               {sessionPlayers.map((player) => <option key={player.id} value={player.id}>{player.name}</option>)}
                             </select>
                           </label>

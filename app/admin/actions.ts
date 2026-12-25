@@ -6,7 +6,7 @@ import { revalidatePath } from "next/cache";
 
 import { authOptions, isAdminEmail } from "@/lib/auth";
 import { generateShootingSchedule } from "@/lib/match-generator";
-import { resultForTeam, validateDoublesMatch } from "@/lib/match-validation";
+import { hasBalancedTeams, resultForTeam, validateBalancedMatch } from "@/lib/match-validation";
 import { prisma } from "@/lib/prisma";
 import { deriveStandings } from "@/lib/scoring";
 import { formatShootingPeriodName } from "@/lib/session-name";
@@ -43,17 +43,15 @@ function revalidateScoreViews(sessionId?: string) {
 }
 
 function manualMatchSelection(formData: FormData) {
-  const teamA = [
-    requiredString(formData, "teamAPlayer1"),
-    requiredString(formData, "teamAPlayer2"),
-  ];
-  const teamB = [
-    requiredString(formData, "teamBPlayer1"),
-    requiredString(formData, "teamBPlayer2"),
-  ];
+  const teamA = formData.getAll("teamAPlayerIds").map((value) =>
+    typeof value === "string" ? value.trim() : "",
+  );
+  const teamB = formData.getAll("teamBPlayerIds").map((value) =>
+    typeof value === "string" ? value.trim() : "",
+  );
   const weaponId = requiredString(formData, "weaponId");
 
-  validateDoublesMatch(teamA, teamB);
+  validateBalancedMatch(teamA, teamB);
   return { teamA, teamB, weaponId };
 }
 
@@ -249,7 +247,7 @@ export async function createGameSession(formData: FormData) {
   if (!Number.isInteger(matchCount) || matchCount < 1 || matchCount > 100) {
     throw new Error("Số trận phải từ 1 đến 100");
   }
-  if (playerIds.length < 4) throw new Error("Phải chọn ít nhất 4 người chơi");
+  if (playerIds.length < 2) throw new Error("Phải chọn ít nhất 2 người chơi");
   if (weaponIds.length < 1) throw new Error("Phải chọn ít nhất 1 súng");
 
   const [validPlayers, validWeapons] = await Promise.all([
@@ -317,7 +315,7 @@ export async function createManualMatch(formData: FormData) {
       },
     });
     if (!session) throw new Error("Kỳ bắn không còn hoạt động");
-    if (session.players.length !== 4) throw new Error("Người chơi không thuộc kỳ bắn này");
+    if (session.players.length !== playerIds.length) throw new Error("Người chơi không thuộc kỳ bắn này");
     if (session.weapons.length !== 1) throw new Error("Súng không thuộc kỳ bắn này");
 
     const latestMatch = await tx.match.aggregate({
@@ -371,7 +369,7 @@ export async function updateManualMatch(formData: FormData) {
     if (match.matchPlayers.some((player) => player.result !== null)) {
       throw new Error("Không thể sửa trận đã có kết quả");
     }
-    if (match.gameSession.players.length !== 4) {
+    if (match.gameSession.players.length !== playerIds.length) {
       throw new Error("Người chơi không thuộc kỳ bắn này");
     }
     if (match.gameSession.weapons.length !== 1) {
@@ -478,7 +476,7 @@ export async function updateMatchResult(formData: FormData) {
     where: { id: matchId },
     select: { gameSessionId: true, matchPlayers: { select: { id: true, team: true } } },
   });
-  if (!match || match.matchPlayers.length !== 4) throw new Error("Trận không hợp lệ");
+  if (!match || !hasBalancedTeams(match.matchPlayers)) throw new Error("Trận không hợp lệ");
 
   await prisma.$transaction(
     match.matchPlayers.map((player) =>

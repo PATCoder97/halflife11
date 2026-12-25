@@ -7,6 +7,7 @@ import { Card } from "@/components/ui/card";
 import { VersusBadge } from "@/components/versus-badge";
 import { WaterSummary } from "@/components/water-summary";
 import { getCurrentSession, getSession, getWaterData } from "@/lib/data";
+import { isCompletedMatch } from "@/lib/match-validation";
 
 export const dynamic = "force-dynamic";
 
@@ -35,7 +36,7 @@ export default async function HomePage() {
   if (!session) return null;
 
   const completedMatches = session.matches.filter(
-    (match) => match.matchPlayers.length === 4 && match.matchPlayers.every((item) => item.result !== null),
+    (match) => isCompletedMatch(match.matchPlayers),
   ).length;
 
   return (
